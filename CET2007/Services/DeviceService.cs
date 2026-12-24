@@ -1,5 +1,4 @@
-﻿
-using IoTDeviceMonitor.Interfaces;
+﻿using IoTDeviceMonitor.Interfaces;
 using IoTDeviceMonitor.Models;
 using System.Collections.Generic;
 
@@ -42,7 +41,7 @@ namespace IoTDeviceMonitor.Services
 
         public List<Device> GetAllDevices()
         {
-            return devices;
+            return new List<Device>(devices);
         }
 
         public void BubbleSortDevices()

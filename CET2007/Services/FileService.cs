@@ -13,7 +13,10 @@ namespace IoTDeviceMonitor.Services
         {
             try
             {
-                string json = JsonSerializer.Serialize(devices);
+                string json = JsonSerializer.Serialize(devices, new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                });
                 File.WriteAllText(filePath, json);
 
                 Console.WriteLine("Devices saved successfully!");
@@ -39,8 +42,12 @@ namespace IoTDeviceMonitor.Services
 
                 string json = File.ReadAllText(filePath);
 
-                return JsonSerializer.Deserialize<List<Device>>(json)
-                       ?? new List<Device>();
+                return JsonSerializer.Deserialize<List<Device>>(json,
+           new JsonSerializerOptions
+           {
+               WriteIndented = true
+           })
+       ?? new List<Device>();
             }
             catch (JsonException)
             {

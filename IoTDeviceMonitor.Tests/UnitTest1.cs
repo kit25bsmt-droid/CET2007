@@ -1,6 +1,8 @@
 ﻿using Xunit;
 using IoTDeviceMonitor.Models;
 using IoTDeviceMonitor.Services;
+using System.IO;
+using IoTDeviceMonitor.Utilities;
 
 namespace IoTDeviceMonitor.Tests
 {
@@ -67,5 +69,93 @@ namespace IoTDeviceMonitor.Tests
             Assert.Equal(2, service.GetAllDevices()[1].DeviceId);
             Assert.Equal(3, service.GetAllDevices()[2].DeviceId);
         }
+
+        [Fact]
+        public void SaveAndLoad_ShouldPreserveTemperatureSensor()
+        {
+            string testFile = "test_devices.json";
+
+            try
+            {
+                List<Device> devices = new List<Device>
+        {
+            new TemperatureSensor
+            {
+                DeviceId = 10,
+                Name = "Temperature Test",
+                Temperature = 26.5
+            }
+        };
+
+                string json = System.Text.Json.JsonSerializer.Serialize(devices,
+                    new System.Text.Json.JsonSerializerOptions
+                    {
+                        WriteIndented = true
+                    });
+
+                File.WriteAllText(testFile, json);
+
+                string savedJson = File.ReadAllText(testFile);
+
+                List<Device> loadedDevices =
+                    System.Text.Json.JsonSerializer.Deserialize<List<Device>>(savedJson)
+                    ?? new List<Device>();
+
+                TemperatureSensor sensor =
+                    Assert.IsType<TemperatureSensor>(loadedDevices[0]);
+
+                Assert.Equal(26.5, sensor.Temperature);
+            }
+            finally
+            {
+                if (File.Exists(testFile))
+                    File.Delete(testFile);
+            }
+        }
+
+        [Fact]
+        public void SaveAndLoad_ShouldPreserveMotionSensor()
+        {
+            string testFile = "test_devices.json";
+
+            try
+            {
+                List<Device> devices = new List<Device>
+        {
+            new MotionSensor
+            {
+                DeviceId = 11,
+                Name = "Motion Test",
+                MotionDetected = true
+            }
+        };
+
+                string json = System.Text.Json.JsonSerializer.Serialize(devices,
+                    new System.Text.Json.JsonSerializerOptions
+                    {
+                        WriteIndented = true
+                    });
+
+                File.WriteAllText(testFile, json);
+
+                string savedJson = File.ReadAllText(testFile);
+
+                List<Device> loadedDevices =
+                    System.Text.Json.JsonSerializer.Deserialize<List<Device>>(savedJson)
+                    ?? new List<Device>();
+
+                MotionSensor sensor =
+                    Assert.IsType<MotionSensor>(loadedDevices[0]);
+
+                Assert.True(sensor.MotionDetected);
+            }
+            finally
+            {
+                if (File.Exists(testFile))
+                    File.Delete(testFile);
+            }
+        }
     }
 }
+
+    

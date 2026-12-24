@@ -1,5 +1,4 @@
-﻿
-using IoTDeviceMonitor.Services;
+﻿using IoTDeviceMonitor.Services;
 using IoTDeviceMonitor.Models;
 using IoTDeviceMonitor.Utilities;
 using System.Net;
@@ -77,6 +76,19 @@ while (true)
             newDevice.Name = name;
             newDevice.IPAddress = ip;
             newDevice.Status = DeviceStatus.Online;
+            if (newDevice is TemperatureSensor temperatureSensor)
+            {
+                Console.Write("Enter temperature: ");
+                double.TryParse(Console.ReadLine(), out double temperature);
+                temperatureSensor.Temperature = temperature;
+            }
+
+            if (newDevice is MotionSensor motionSensor)
+            {
+                Console.Write("Motion detected? (true/false): ");
+                bool.TryParse(Console.ReadLine(), out bool motion);
+                motionSensor.MotionDetected = motion;
+            }
 
             if (deviceService.SearchDevice(id) == null)
             {
@@ -112,6 +124,15 @@ while (true)
                 Console.WriteLine("IP Address: " + device.IPAddress);
                 Console.WriteLine("Status: " + device.Status);
                 Console.WriteLine("Device Type: " + device.GetDeviceType());
+                if (device is TemperatureSensor tempSensor)
+                {
+                    Console.WriteLine("Temperature: " + tempSensor.Temperature);
+                }
+
+                if (device is MotionSensor motionSensor)
+                {
+                    Console.WriteLine("Motion Detected: " + motionSensor.MotionDetected);
+                }
             }
         }
     }
